@@ -1,6 +1,6 @@
 [versions]
-gameutils = "1.1.0"
-kotest = "6.2.6"
+gameutils = "1.4.1"
+kotest = "6.2.7"
 kotlin = "2.4.21"
 plugin-versionsUpdate = "1.1.2"
 testBalloon = "1.2.0"
