@@ -1,6 +1,6 @@
 # Advent Of Code 2026
 
-This is my code developed for [Advent of Code 2026](https://adventofcode.com/2026). My code is written in Kotlin, and my primary goals are:
+This is my code developed for [Advent of Code 2026](https://adventofcode.com/2026). My Kotlin code is in [src/test/kotlin](src/test/kotlin), and my primary goals are:
 
 - have fun
 - learn something new about Kotlin
