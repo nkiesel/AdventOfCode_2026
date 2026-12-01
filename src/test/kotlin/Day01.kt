@@ -2,11 +2,12 @@ import de.infix.testBalloon.framework.core.testSuite
 import io.kotest.matchers.shouldBe
 
 object Day01 {
-    private fun parse(input: List<String>) = input.map { it.toInt() }.groupingBy { it }.eachCount().entries
+    private fun parse(input: List<String>) =
+        input.map(String::toInt).groupingBy { it }.eachCount().entries.sortedBy { it.value }.map { it.key }
 
-    fun one(input: List<String>) = parse(input).sortedByDescending { it.value }.take(3).map { it.key }.product()
+    fun one(input: List<String>) = parse(input).takeLast(3).product()
 
-    fun two(input: List<String>) = parse(input).sortedBy { it.value }.take(3).map { it.key }.product()
+    fun two(input: List<String>) = parse(input).take(3).product()
 }
 
 val Day01Test by testSuite {
@@ -48,3 +49,7 @@ val Day01Test by testSuite {
         }
     }
 }
+
+/*
+Very, very simple.  Improved a tiny bit after solving it by moving the grouping and sorting into the parse.
+ */
