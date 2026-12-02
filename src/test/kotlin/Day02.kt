@@ -5,27 +5,27 @@ object Day02 {
     private const val waypoints = "roygbvroygbv"
 
     fun one(input: String): Int {
-        var i = 0
+        var distance = 0
         var p = 1
         for (c in input) {
-            i += waypoints.indexOf(c, p) - p + 1
+            distance += waypoints.indexOf(c, p) - p + 1
             p = waypoints.indexOf(c) + 1
         }
-        return i
+        return distance
     }
 
     fun two(input: String): Int {
         val program = input.groupingBy { it }.eachCount()
-        var i = program.getOrDefault('r', 0) * 6
+        var distance = (program['r'] ?: 0) * 6
         var p = 0
-        for (c in ['v', 'b', 'g', 'y', 'o']) {
+        for (c in "vbgyo") {
             val n = program[c]
             if (n != null) {
-                i += waypoints.indexOf(c, p) - p + (n - 1) * 6
+                distance += waypoints.indexOf(c, p) - p + (n - 1) * 6
                 p = waypoints.indexOf(c)
             }
         }
-        return i
+        return distance
     }
 }
 
