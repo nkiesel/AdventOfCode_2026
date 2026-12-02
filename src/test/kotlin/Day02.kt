@@ -7,7 +7,7 @@ object Day02 {
     fun one(input: String): Int {
         var i = 0
         var p = 1
-        for (c in input.toList()) {
+        for (c in input) {
             i += waypoints.indexOf(c, p) - p + 1
             p = waypoints.indexOf(c) + 1
         }
@@ -47,6 +47,12 @@ val Day02Test by testSuite {
             two("groovyyoyo") shouldBe 55
             two("roygbvroygbvroygbv") shouldBe 103
             two(input) shouldBe 6097
+            input.length * 6 - 5 shouldBe 6097
         }
     }
 }
+
+/*
+Was a bit more complicated than Day 1. And pretty sure I could further optimize the code.  Also turns out that if the
+input contains all colors, part 2 can be just computed using length * 6 - 5, but that does not work for the samples.
+ */
