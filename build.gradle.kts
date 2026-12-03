@@ -35,6 +35,7 @@ kotlin {
                 "context-sensitive-resolution",
                 "collection-literals",
                 "name-based-destructuring=name-mismatch",
+                "companion-blocks-and-extensions",
             ).map { "-X$it" }
         )
     }
