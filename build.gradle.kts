@@ -36,6 +36,7 @@ kotlin {
                 "collection-literals",
                 "name-based-destructuring=name-mismatch",
                 "companion-blocks-and-extensions",
+                "full-value-classes",
             ).map { "-X$it" }
         )
     }

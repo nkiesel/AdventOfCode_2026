@@ -1,5 +1,5 @@
 [versions]
-gameutils = "1.4.3"
+gameutils = "1.5.0"
 kotest = "6.2.7"
 kotlin = "2.5.0"
 plugin-versionsUpdate = "1.1.2"
