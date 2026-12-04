@@ -3,11 +3,10 @@ import io.kotest.matchers.shouldBe
 
 object Day04 {
     fun required(line: String): Int {
-        if (line.filterNot { it == '?' }.toSet().size <= 1) return 1
+        if (line.asSequence().filterNot { it == '?' }.allEqual()) return 1
         val colors = line.withIndex().filterNot { it.value == '?' }
         for (len in 1..<line.length) {
-            val atIndex = colors.groupBy({ it.index % len }, { it.value }).values.map { it.toSet() }
-            if (atIndex.all { it.size == 1 }) return len
+            if (colors.groupBy({ it.index % len }, { it.value }).values.all { it.allEqual() }) return len
         }
         return line.length
     }
@@ -39,7 +38,7 @@ val Day04Test by testSuite {
         }
 
         test("two") {
-            val sample2 = """
+            val sample1 = """
                 rro??
                 ?g
                 ?g???
@@ -55,7 +54,7 @@ val Day04Test by testSuite {
                 ?????
                 ?r??v?r
             """.trimIndent().lines()
-            two(sample2) shouldBe 16
+            two(sample1) shouldBe 16
             two(input) shouldBe 1813
         }
     }
@@ -67,4 +66,6 @@ came to the conclusion that the indices of the required colors must always be at
 of the required instructions.
 
 Minor update: when reading more about `groupBy` I learned that I could also pass a lambda to transform the values.
+
+One more update: read someone mentioning to use allEqual, so looked it up and adopted.
 */

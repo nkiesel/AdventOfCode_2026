@@ -1,3 +1,5 @@
+import jdk.internal.vm.vector.VectorSupport.test
+
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.versions.update)
@@ -30,6 +32,9 @@ kotlin {
     @Suppress("UnsafeCompilerArguments")
     compilerOptions {
         suppressWarnings = true
+        compilerOptions {
+            optIn.add("kotlin.ExperimentalStdlibApi")
+        }
         freeCompilerArgs.set(
             listOf(
                 "context-sensitive-resolution",
