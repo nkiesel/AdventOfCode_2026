@@ -6,7 +6,7 @@ object Day04 {
         if (line.filterNot { it == '?' }.toSet().size <= 1) return 1
         val colors = line.withIndex().filterNot { it.value == '?' }
         for (len in 1..<line.length) {
-            val atIndex = colors.groupBy { it.index % len }.values.map { l -> l.map { it.value }.toSet() }
+            val atIndex = colors.groupBy({ it.index % len }, { it.value }).values.map { it.toSet() }
             if (atIndex.all { it.size == 1 }) return len
         }
         return line.length
@@ -65,4 +65,6 @@ val Day04Test by testSuite {
 Oh man, this was more complicated. I first thought to create a regex and map it, but that did not work.  Then I finally
 came to the conclusion that the indices of the required colors must always be at the repeated offset from the length
 of the required instructions.
+
+Minor update: when reading more about `groupBy` I learned that I could also pass a lambda to transform the values.
 */
