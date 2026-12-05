@@ -45,6 +45,7 @@ object Day05 {
     fun one(input: List<String>): Int {
         val buttons = parse(input)
         return buildSet {
+            add(0)
             for (b1 in buttons) {
                 val d1 = b1.click(0).also(::add)
                 for (b2 in buttons) {
