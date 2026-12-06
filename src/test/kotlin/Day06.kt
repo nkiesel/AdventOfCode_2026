@@ -1,6 +1,5 @@
 import de.infix.testBalloon.framework.core.testSuite
 import io.kotest.matchers.shouldBe
-import jdk.internal.org.jline.utils.Colors.s
 
 object Day06 {
     private fun parse(input: List<String>): Pair<List<UndirectedEdge<Int>>, Map<Int, List<Int>>> {
@@ -62,47 +61,41 @@ object Day06 {
             ls.addAll(row.take(2))
             rs.addAll(row.takeLast(2))
         }
-        var p1 = Point(0, 0)
-        var p2 = Point(0, 0)
-        var p3 = Point(0, 0)
-        var p2026 = Point(0, 0)
+
+        val t = listOf(Point(47, 30), Point(29, 59), Point(56, 35))
+        val p = MutableList(4) { Point(0, 0) }
         for (y in 0 until len) for (x in 0 until len) {
             when (grid[y][x]) {
-                1 -> p1 = Point(x, y)
-                2 -> p2 = Point(x, y)
-                3 -> p3 = Point(x, y)
-                2026 -> p2026 = Point(x, y)
+                1 -> p[0] = Point(x, y)
+                2 -> p[1] = Point(x, y)
+                3 -> p[2] = Point(x, y)
+                2026 -> p[3] = Point(x, y)
             }
         }
-        val t1 = Point(47, 30)
-        val t2 = Point(29, 59)
-        val t3 = Point(56, 35)
-        val p1s = symmetries(p1)
-        val p2s = symmetries(p2)
-        val p3s = symmetries(p3)
-        val p2026s = symmetries(p2026)
-        for (i in p1s.indices) {
-            val d = t1 - p1s[i]
-            if (p2s[i] + d == t2 && p3s[i] + d == t3) {
-                val result = p2026s[i] + d
+
+        val s = p.map { symmetries(it, len) }
+        for (i in s[0].indices) {
+            val d = t[0] - s[0][i]
+            if (s[1][i] + d == t[1] && s[2][i] + d == t[2]) {
+                val result = s[3][i] + d
                 return result.toString().removeSurrounding("[", "]")
             }
         }
         error("Should not happen")
     }
 
-    private fun symmetries(p: Point, size: Int = 41): List<Point> {
+    private fun symmetries(p: Point, size: Int): List<Point> {
         val max = size - 1
         val (x, y) = p
         return listOf(
-            p,                           // 0°
-            Point(max - y, x),           // 90° CW
-            Point(max - x, max - y),     // 180°
-            Point(y, max - x),           // 270° CW
-            Point(max - x, y),           // 0° + horizontal flip
-            Point(y, x),                 // 90° CW + horizontal flip
-            Point(x, max - y),           // 180° + horizontal flip
-            Point(max - y, max - x)      // 270° CW + horizontal flip
+            p,
+            Point(max - y, x),
+            Point(max - x, max - y),
+            Point(y, max - x),
+            Point(max - x, y),
+            Point(y, x),
+            Point(x, max - y),
+            Point(max - y, max - x),
         )
     }
 
@@ -132,3 +125,8 @@ val Day06Test by testSuite {
         }
     }
 }
+
+/*
+Another very nice puzzle.  There might be a better way to create the grid than what I did with my ShortestPath, so
+I will think about it a bit more.
+*/
