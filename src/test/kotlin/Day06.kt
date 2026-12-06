@@ -44,15 +44,12 @@ object Day06 {
 
         if (part == ONE) return grid[len / 2][len / 2].toString()
 
-        val t = listOf(Point(47, 30), Point(29, 59), Point(56, 35))
+        val t = [Point(47, 30), Point(29, 59), Point(56, 35)]
         val p = MutableList(4) { Point(0, 0) }
+        val required = [1, 2, 3, 2026]
         for (y in 0 until len) for (x in 0 until len) {
-            when (grid[y][x]) {
-                1 -> p[0] = Point(x, y)
-                2 -> p[1] = Point(x, y)
-                3 -> p[2] = Point(x, y)
-                2026 -> p[3] = Point(x, y)
-            }
+            val i = required.indexOf(grid[y][x])
+            if (i != -1) p[i] = Point(x, y)
         }
 
         val s = p.map { rotateAndFlip(it, len) }
