@@ -18,6 +18,17 @@ object Day06 {
 
     fun one(input: List<String>): Int = solution(input, ONE).toInt()
 
+    fun oneA(input: List<String>): Int {
+        val [_, map] = parse(input)
+        val m = map.mapValues { it.value.toMutableSet() }.toMutableMap()
+        while (m.size > 1) {
+            val edges = m.entries.filter { it.value.size < 4 }.map { it.key }.toSet()
+            m.keys.removeAll(edges)
+            m.values.forEach { it.removeAll(edges) }
+        }
+        return m.keys.first()
+    }
+
     fun two(input: List<String>): String = solution(input, TWO)
 
     private fun solution(input: List<String>, part: Part): String {
@@ -26,20 +37,21 @@ object Day06 {
         val sp = ShortestPathSolver(links)
         val l01 = sp.shortestPath(corners[0], corners[1])!!
         val l02 = sp.shortestPath(corners[0], corners[2])!!
-        var row = if (l01.first == l02.first) l01.second else sp.shortestPath(corners[0], corners[3])!!.second
-        val grid = mutableListOf(row)
-        val len = row.size
-        var l = row.first()
-        val ls = row.take(2).toMutableSet()
-        var r = row.last()
-        val rs = row.takeLast(2).toMutableSet()
-        repeat(len - 1) {
-            l = map[l]!!.first { it !in ls }
-            r = map[r]!!.first { it !in rs }
-            row = sp.shortestPath(l, r)!!.second
-            grid += row
-            ls += row.take(2)
-            rs += row.takeLast(2)
+        val l03 = sp.shortestPath(corners[0], corners[3])!!
+        val len = minOf(l01.second.size, l02.second.size)
+        val br = if (l01.first > len) 1 else if (l02.first > len) 2 else 3
+        val tr = if (br != 1) 1 else 2
+        val bl = mutableListOf(1, 2, 3)
+        bl.removeAll([br, tr])
+        val left = when (bl.first()) {
+            1 -> l01
+            2 -> l02
+            else -> l03
+        }.second
+        val right = sp.shortestPath(corners[tr], corners[br])!!.second
+        val grid = mutableListOf((if (tr == 1) l01 else l02).second)
+        for (y in 1 until len) {
+            grid += sp.shortestPath(left[y], right[y])!!.second
         }
 
         if (part == ONE) return grid[len / 2][len / 2].toString()
@@ -90,6 +102,8 @@ val Day06Test by testSuite {
             """.trimIndent().lines()
             one(sample1) shouldBe 6
             one(input) shouldBe 827
+            oneA(sample1) shouldBe 6
+            oneA(input) shouldBe 827
         }
 
         test("two") {
@@ -103,4 +117,7 @@ Another very nice puzzle.  There might be a better way to create the grid than w
 I will think about it a bit more.
 
 After solving both, I also combined them into a single function to avoid code duplication.
+
+One more update: came up with another idea for part 1: simply remove all items that have less than 4 links. That
+shrinks the map until it only has the central item left.
 */

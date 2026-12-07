@@ -53,6 +53,8 @@ kotlin {
                 implementation(libs.testBalloon.framework.core)
                 implementation(libs.testBalloon.integration.kotest.assertions)
                 implementation(libs.kotest.assertions.core)
+                implementation("guru.nidi:graphviz-java:0.18.1")
+                runtimeOnly("org.slf4j:slf4j-simple:2.0.16")
             }
         }
     }
