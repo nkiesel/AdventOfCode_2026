@@ -12,20 +12,23 @@ object Day07 {
         val between = Regex("""(\w+) is between (\w+) and (\w+)""")
 
         instructions.clear()
+        fun addRule(n: String, r: Rule) {
+            instructions.getOrPut(n) { Instruction() }.rules += r
+        }
         for (line in input) {
-            val a = at.matchEntire(line)?.groupValues
-            if (a != null) {
-                instructions.getOrPut(a[1], { Instruction() }).rules += At(Point(a[2].toInt(), a[3].toInt()))
+            var g = at.matchEntire(line)?.groupValues
+            if (g != null) {
+                addRule(g[1], At(Point(g[2], g[3])))
                 continue
             }
-            val f = from.matchEntire(line)?.groupValues
-            if (f != null) {
-                instructions.getOrPut(f[1], { Instruction() }).rules += From(f[4], Point(f[2].toInt(), f[3].toInt()))
+            g = from.matchEntire(line)?.groupValues
+            if (g != null) {
+                addRule(g[1], From(g[4], Point(g[2], g[3])))
                 continue
             }
-            val b = between.matchEntire(line)?.groupValues
-            if (b != null) {
-                instructions.getOrPut(b[1], { Instruction() }).rules += Between(b[2], b[3])
+            g = between.matchEntire(line)?.groupValues
+            if (g != null) {
+                addRule(g[1], Between(g[2], g[3]))
                 continue
             }
             error("Unhandled line $line")
@@ -127,9 +130,7 @@ object Day07 {
         for (col in 0 until n) {
             val pivot = (rank until rows.size).maxByOrNull { abs(rows[it][col]) } ?: break
             if (abs(rows[pivot][col]) < epsilon) continue
-            val tmp = rows[rank]
-            rows[rank] = rows[pivot]
-            rows[pivot] = tmp
+            rows[rank] = rows[pivot].also { rows[pivot] = rows[rank] }
             val divisor = rows[rank][col]
             for (j in col until n + 2) rows[rank][j] /= divisor
             for (i in rows.indices) {
@@ -142,6 +143,7 @@ object Day07 {
         }
         val target = indexes["X"] ?: error("No position X")
         val row = pivots[target]?.let { rows[it] } ?: error("Position X is not uniquely determined")
+        check((0 until n).all { it == target || abs(row[it]) < epsilon }) { "Position X depends on free variables" }
         return Point(round(row[n]).toInt(), round(row[n + 1]).toInt()).toString()
     }
 }
@@ -175,4 +177,7 @@ val Day07Test by testSuite {
 Oh man, part 2 was definitely the hardest part so far.  I did lots of exercises like rendering
 pictures showing the graph, but eventually had to also use a bit of AI to find the latest issue
 in my code that made part 2 fail.
+
+Had to learn about Gauss-Jordan for part 2.  Very interesting that this was already solved 1888,
+and the underlying Gaussian was solved in ancient China around 200–150 BCE.
  */
