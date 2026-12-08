@@ -1,9 +1,9 @@
 [versions]
-gameutils = "1.5.0"
+gameutils = "1.5.1"
 kotest = "6.2.7"
 kotlin = "2.5.0"
 plugin-versionsUpdate = "1.1.2"
-testBalloon = "1.2.0"
+testBalloon = "1.2.1"
 
 [libraries]
 kotest-assertions-core = { module = "io.kotest:kotest-assertions-core", version.ref = "kotest" }

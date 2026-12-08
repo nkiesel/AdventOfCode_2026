@@ -6,29 +6,27 @@ import kotlin.math.round
 object Day07 {
     private val instructions = mutableMapOf<String, Instruction>()
 
+    private val at = Regex("""(\w+) is at (\d+),(\d+)""")
+    private val from = Regex("""(\w+) is ([-+]\d+),([-+]\d+) from (\w+)""")
+    private val between = Regex("""(\w+) is between (\w+) and (\w+)""")
+
     private fun parse(input: List<String>) {
-        val at = Regex("""(\w+) is at (\d+),(\d+)""")
-        val from = Regex("""(\w+) is ([-+]\d+),([-+]\d+) from (\w+)""")
-        val between = Regex("""(\w+) is between (\w+) and (\w+)""")
 
         instructions.clear()
         fun addRule(n: String, r: Rule) {
             instructions.getOrPut(n) { Instruction() }.rules += r
         }
         for (line in input) {
-            var g = at.matchEntire(line)?.groupValues
-            if (g != null) {
-                addRule(g[1], At(Point(g[2], g[3])))
+            at.matchEntire(line)?.groupValues?.let {
+                addRule(it[1], At(Point(it[2], it[3])))
                 continue
             }
-            g = from.matchEntire(line)?.groupValues
-            if (g != null) {
-                addRule(g[1], From(g[4], Point(g[2], g[3])))
+            from.matchEntire(line)?.groupValues?.let {
+                addRule(it[1], From(it[4], Point(it[2], it[3])))
                 continue
             }
-            g = between.matchEntire(line)?.groupValues
-            if (g != null) {
-                addRule(g[1], Between(g[2], g[3]))
+            between.matchEntire(line)?.groupValues?.let {
+                addRule(it[1], Between(it[2], it[3]))
                 continue
             }
             error("Unhandled line $line")
@@ -37,40 +35,37 @@ object Day07 {
 
     private class Instruction {
         val rules = mutableListOf<Rule>()
+        private var calculated: Point? = null
+        private var visiting = false
 
         fun pos(): Point? {
-            if (calculated == null) {
-                for (rule in rules) {
-                    val p = rule.calc()
-                    if (p != null) {
-                        calculated = p
-                        break
-                    }
-                }
-            }
-
+            if (calculated != null || visiting) return calculated
+            visiting = true
+            calculated = rules.firstNotNullOfOrNull { it.calc() }
+            visiting = false
             return calculated
         }
-
-        var calculated: Point? = null
     }
 
-    private abstract class Rule {
-        abstract fun calc(): Point?
+    private sealed interface Rule {
+        val refs: List<String> get() = emptyList()
+        fun calc(): Point?
     }
 
-    private class At(val p: Point) : Rule() {
+    private class At(val p: Point) : Rule {
         override fun calc() = p
     }
 
-    private class From(val other: String, val delta: Point) : Rule() {
+    private class From(val other: String, val delta: Point) : Rule {
+        override val refs = [other]
         override fun calc(): Point? {
             val o = instructions[other]?.pos()
             return if (o != null) o + delta else null
         }
     }
 
-    private class Between(val a: String, val b: String) : Rule() {
+    private class Between(val a: String, val b: String) : Rule {
+        override val refs = [a, b]
         override fun calc(): Point? {
             val pa = instructions[a]?.pos()
             val pb = instructions[b]?.pos()
@@ -85,20 +80,17 @@ object Day07 {
 
     fun two(input: List<String>): String {
         parse(input)
+        var equationCount = 0
         val names = buildSet {
-            instructions.forEach { i ->
-                add(i.key)
-                i.value.rules.forEach { r ->
-                    when (r) {
-                        is From -> add(r.other)
-                        is Between -> addAll([r.a, r.b])
-                    }
-                }
+            instructions.forEach { [name, instructions] ->
+                add(name)
+                instructions.rules.forEach { r -> addAll(r.refs) }
+                equationCount += instructions.rules.size
             }
         }
-        val indexes = names.withIndex().associate { it.value to it.index }
+        val indexes = names.withIndex().associate { (val index, val value) -> value to index }
         val n = names.size
-        val rows = mutableListOf<DoubleArray>()
+        val rows = ArrayList<DoubleArray>(equationCount)
         for ([name, instruction] in instructions) {
             for (rule in instruction.rules) {
                 val row = DoubleArray(n + 2)
