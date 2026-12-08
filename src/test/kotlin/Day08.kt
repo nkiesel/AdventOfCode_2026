@@ -76,3 +76,10 @@ val Day08Test by testSuite {
         }
     }
 }
+
+/*
+Overall simpler than Day 7.  I knew that my part 1 solution would not work for part 2 because I was sure it would
+be a "very much larger/longer" version.  So I needed some time to come up with the function to compute "what index
+did the char at a given index came from", because the part 1 solution would def. not work for the given start. I
+now of course could also solve part 1 using the traceBack function, but I like keeping the simpler version.
+ */
