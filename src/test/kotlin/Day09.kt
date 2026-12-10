@@ -1,102 +1,119 @@
 import de.infix.testBalloon.framework.core.testSuite
-import io.kotest.matchers.regex.areEqualRegexMatcher
 import io.kotest.matchers.shouldBe
 
 object Day09 {
-    private fun parse(input: List<String>) = CharArea(input)
+    private fun parse(input: List<String>) = CharArea(input).surround('#')
 
     fun one(input: List<String>): Long {
-        val area = parse(input).surround('#')
-        fillArea(area)
-        return calcTime(area)
+        with(parse(input)) {
+            fillArea()
+            return calcTime()
+        }
     }
 
     fun two(input: List<String>): Long {
-        val area = parse(input).surround('#')
-        fillArea(area)
-        val dots = area.tiles('.').toList()
-        val nd = dots.size
-        data class Ops(val c: List<Char>, var i: Int = 0)
-        val dot = Ops(['.'], 0)
-        val reps: MutableMap<Point, Ops> = dots.associateWith { dot }.toMutableMap()
-        while (reps.size != dots.size) {
-            reps.forEach { [k, v] -> area[k] = v.c[v.i] }
-            for ([d, o] in reps) {
-                if (o == dot) {
-                    val [n, w, e, s] = area.neighbors4(d).map { area[it] }
-                    val nd = [n, w, e, s].count { it == '.'}
-                    if (nd > 2) continue
-                    if (nd == 2) {
-                    val u = when {
-                        w in "-FL" && n != '.' -> ['-', '7']
-                        w in "-FL" && e == '.' && n == '.' -> ['-', 'J']
-                        n in "|7F" &&
-                    }
+        val area = parse(input)
+        with(area) {
+            fillArea()
+            val totalTrackTiles = tiles { it != '#' }.count()
+            val start = Point(1, 1)
 
-
+            fun solve(): Long? {
+                val dots = tiles('.').toList()
+                if (dots.isEmpty()) {
+                    return if (loopLength(start) == totalTrackTiles) calcTime() else null
                 }
+
+                val target = dots.firstOrNull { p -> neighbors4(p).count { area[it] == '.' } <= 2 } ?: dots.first()
+
+                for (choice in validPipes(target)) {
+                    area[target] = choice
+                    val newlyFilled = [target] + fillArea()
+                    if (newlyFilled.none { loopLength(it) < totalTrackTiles }) solve()?.let { return it }
+                    newlyFilled.forEach { area[it] = '.' }
+                }
+                return null
             }
+
+            return solve()!!
         }
-        return calcTime(area)
-}
+    }
 
+    private val mc = mapOf('|' to 2, '-' to 3, 'F' to 5, '7' to 7, 'L' to 11, 'J' to 13)
 
-    private fun fillArea(area: CharArea) {
+    context(area: CharArea)
+    private fun calcTime(): Long =
+        area.tiles { it in mc.keys }.sumOf { p -> mc[area[p]]!! * (p.x * 1000L + p.y - 1000L) }
+
+    context(area: CharArea)
+    private fun validPipes(p: Point): List<Char> {
+        val [n, w, e, s] = area.neighbors4(p).map { area[it] }
+
+        val mustN = n in "|7F"
+        val canN = mustN || n == '.'
+        val mustS = s in "|LJ"
+        val canS = mustS || s == '.'
+        val mustW = w in "-FL"
+        val canW = mustW || w == '.'
+        val mustE = e in "-7J"
+        val canE = mustE || e == '.'
+
+        return buildList {
+            if (canN && canS && !mustW && !mustE) add('|')
+            if (canW && canE && !mustN && !mustS) add('-')
+            if (canS && canE && !mustN && !mustW) add('F')
+            if (canS && canW && !mustN && !mustE) add('7')
+            if (canN && canE && !mustS && !mustW) add('L')
+            if (canN && canW && !mustS && !mustE) add('J')
+        }
+    }
+
+    context(area: CharArea)
+    private fun fillArea(): List<Point> {
+        val changed = mutableListOf<Point>()
         do {
             var updated = false
-            area.tiles('.').forEach { p ->
-                val [n, w, e, s] = area.neighbors4(p).map { area[it] }
-                val u = when {
-                    n in "#-LJ" && w in "#|J7" && s in ".|JL" && e in ".-7J" -> 'F'
-                    n in "#-LJ" && e in "#|LF" && s in ".|JL" && w in ".-FL" -> '7'
-                    s in "#-7F" && w in "#|J7" && n in ".|7F" && e in ".-7J" -> 'L'
-                    s in "#-7F" && e in "#|LF" && n in ".|7F" && w in ".-FL" -> 'J'
-                    w in ".F-L" && n in "#-LJ" && s in "#-7F" && e in ".-7J" -> '-'
-                    n in ".F7|" && s in ".|LJ" && w in "#7J|" && e in "#FL|" -> '|'
-                    w in "FL-" && e in "7J-" -> '-'
-                    n in "7F|" && s in "JL|" -> '|'
-                    e in "-7J" && s in "|LJ" -> 'F'
-                    w in "-LF" && s in "|JL" -> '7'
-                    n in "|7F" && e in "-7J" -> 'L'
-                    n in "|7F" && w in "-FL" -> 'J'
-                    else -> '.'
-                }
-                if (u != '.') {
-                    area[p] = u
-                    updated = true
+            for (p in area.tiles('.')) {
+                val opts = validPipes(p)
+                when (opts.size) {
+                    0 -> {
+                        changed.forEach { area[it] = '.' }
+                        return emptyList()
+                    }
+
+                    1 -> {
+                        area[p] = opts[0]
+                        changed.add(p)
+                        updated = true
+                    }
                 }
             }
         } while (updated)
+        return changed
     }
 
-    private fun calcTime(area: CharArea): Long {
-        var ms = 0L
-        val mc = mapOf('|' to 2, '-' to 3, 'F' to 5, '7' to 7, 'L' to 11, 'J' to 13)
-        area.tiles { it !in "#." }.forEach { p ->
-            val c = mc[area[p]]!!
-            val pf = 1L + (p.x - 1) * 1000 + (p.y - 1)
-            ms += c * pf
-        }
-        return ms
-    }
-
-    private fun singleCircuit(area: CharArea): Boolean {
+    context(area: CharArea)
+    private fun loopLength(start: Point): Int {
         var steps = 0
-        val start = Point(1, 1)
         var p = start
-        var d: Direction = E
+        var d: Direction = when (area[start]) {
+            '|', 'L', 'J' -> N
+            '-', '7' -> W
+            'F' -> E
+            else -> return Int.MAX_VALUE
+        }
         do {
             p = p.move(d)
             steps++
             when (area[p]) {
-                '.', '#' -> return false
+                '.', '#' -> return Int.MAX_VALUE
                 'F' -> d = if (d == W) S else E
                 '7' -> d = if (d == N) W else S
                 'L' -> d = if (d == S) E else N
                 'J' -> d = if (d == S) W else N
             }
         } while (p != start)
-        return steps == (area.xRange.count() - 2) * (area.yRange.count() - 2)
+        return steps
     }
 }
 
@@ -139,7 +156,7 @@ val Day09Test by testSuite {
         test("two") {
             two(sample1) shouldBe 662985L
             two(sample3) shouldBe 2663193L
-//            two(input) shouldBe 0L
+            two(input) shouldBe 8740966149L
         }
     }
 }
