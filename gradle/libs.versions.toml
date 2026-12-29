@@ -1,8 +1,8 @@
 [versions]
-gameutils = "1.5.1"
-kotest = "6.2.7"
+gameutils = "1.6.0"
+kotest = "6.3.0"
 kotlin = "2.5.0"
-plugin-versionsUpdate = "1.1.2"
+plugin-versionsUpdate = "1.1.3"
 testBalloon = "1.2.1"
 
 [libraries]
